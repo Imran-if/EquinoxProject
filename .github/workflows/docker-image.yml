@@ -15,7 +15,7 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: doom1.azurecr.io
-          username: ${{ secrets.DOOM1 }}
+          username: ${{ secrets.Doom1 }}
           password: ${{ secrets.DOOMACR_PASSWORD }}
 
       - name: Build and push image
