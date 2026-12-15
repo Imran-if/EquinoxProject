@@ -1,0 +1,47 @@
+name: CI/CD to ACR and AKS
+
+on:
+  push:
+    branches: [ "CapStone" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to DoomACR
+        uses: docker/login-action@v3
+        with:
+          registry: doom1.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push image
+        run: |
+          docker build -t doom1.azurecr.io/python-cap-qr:latest .
+          docker push doom1.azurecr.io/python-cap-qr:latest
+
+  deploy-to-aks:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Set AKS Context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: <your-resource-group>
+          cluster-name: <your-aks-cluster-name>
+
+      - name: Deploy to AKS
+        run: |
+          kubectl apply -f imran.yaml -n dev
+          kubectl rollout restart deployment/cicd-imran -n dev
