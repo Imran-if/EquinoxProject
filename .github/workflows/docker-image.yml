@@ -20,7 +20,7 @@ jobs:
 
       - name: Build and push image
         run: |
-          docker build -t doom1.azurecr.io/python-cap-qr:latest .
+          docker build -f src/Equinox.Services.Api/Dockerfile -t doom1.azurecr.io/python-cap-qr:latest .
           docker push doom1.azurecr.io/python-cap-qr:latest
 
   deploy-to-aks:
